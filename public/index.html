@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PoultryPro - Management</title>
+    <script>if(!localStorage.getItem('farmSyncAuth')) window.location.href = '/login.html';</script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+    <div class="sidebar">
+        <div class="logo">
+            <img src="/logo.png" alt="PoultryPro" style="width: 45px; height: 45px; border-radius: 8px; object-fit: contain;">
+            <span>PoultryPro</span>
+        </div>
+        <ul class="nav-menu">
+            <li class="nav-item active" data-target="dashboard"><i class="fa-solid fa-chart-pie"></i> <span>Dashboard</span></li>
+            <li class="nav-item" data-target="flocks"><i class="fa-solid fa-crow"></i> <span>Flocks</span></li>
+            <li class="nav-item" data-target="finances"><i class="fa-solid fa-wallet"></i> <span>Finances</span></li>
+            <li class="nav-item" data-target="orders"><i class="fa-solid fa-cart-shopping"></i> <span>Customer Orders</span></li>
+        </ul>
+    </div>
+
+    <div class="main-content">
+        <header>
+            <h1 id="page-title">Overview</h1>
+            <div class="user-profile">
+                <div class="user-info">
+                    <span class="user-name">Farm Admin</span>
+                    <span class="user-role">Manager</span>
+                </div>
+                <img src="https://ui-avatars.com/api/?name=Admin+User&background=4361ee&color=fff&rounded=true" alt="User">
+                <button class="btn btn-danger" onclick="logout()" style="padding: 8px 15px; margin-left: 10px; border-radius: 50%; width: 45px; height: 45px;"><i class="fa-solid fa-right-from-bracket"></i></button>
+            </div>
+        </header>
+
+        <!-- Dashboard Section -->
+        <div id="dashboard" class="section active">
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-icon income"><i class="fa-solid fa-arrow-trend-up"></i></div>
+                    <div class="stat-info">
+                        <h3>Total Income</h3>
+                        <p id="dash-income">₹0.00</p>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon expense"><i class="fa-solid fa-arrow-trend-down"></i></div>
+                    <div class="stat-info">
+                        <h3>Total Expense</h3>
+                        <p id="dash-expense">₹0.00</p>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon profit"><i class="fa-solid fa-sack-dollar"></i></div>
+                    <div class="stat-info">
+                        <h3>Net Profit</h3>
+                        <p id="dash-profit">₹0.00</p>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon birds"><i class="fa-solid fa-kiwi-bird"></i></div>
+                    <div class="stat-info">
+                        <h3>Active Birds</h3>
+                        <p id="dash-birds">0</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="dashboard-banner">
+                <div class="banner-content">
+                    <h2>Welcome to PoultryPro</h2>
+                    <p>Track your flocks, manage your finances, and optimize your poultry farm operations all in one place.</p>
+                </div>
+                <img src="https://illustrations.popsy.co/amber/business-deal.svg" alt="Farm Illustration" class="banner-img">
+            </div>
+
+            <div class="charts-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 25px; margin-top: 40px;">
+                <div class="chart-container" style="background: white; padding: 25px; border-radius: 20px; box-shadow: 0 4px 20px rgba(0,0,0,0.03); height: 350px;">
+                    <h3 style="margin-bottom: 15px; color: var(--dark); font-size: 16px;">Income vs Expenses</h3>
+                    <div style="position: relative; height: 260px;"><canvas id="financeChart"></canvas></div>
+                </div>
+                <div class="chart-container" style="background: white; padding: 25px; border-radius: 20px; box-shadow: 0 4px 20px rgba(0,0,0,0.03); height: 350px;">
+                    <h3 style="margin-bottom: 15px; color: var(--dark); font-size: 16px;">Flock Status</h3>
+                    <div style="position: relative; height: 260px;"><canvas id="flockChart"></canvas></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Flocks Section -->
+        <div id="flocks" class="section">
+            <div class="section-header">
+                <div class="header-text">
+                    <h2>Manage Flocks</h2>
+                    <p>Track bird batches and their current status.</p>
+                </div>
+                <button class="btn btn-primary" onclick="openModal('flockModal')"><i class="fa-solid fa-plus"></i> Add Flock</button>
+            </div>
+            <div class="table-container">
+                <table id="flocksTable">
+                    <thead>
+                        <tr>
+                            <th>Batch Name</th>
+                            <th>Breed</th>
+                            <th>Initial</th>
+                            <th>Current</th>
+                            <th>Start Date</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <!-- Flocks injected via JS -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Finances Section -->
+        <div id="finances" class="section">
+            <div class="section-header">
+                <div class="header-text">
+                    <h2>Financial Records</h2>
+                    <p>Monitor incomes and expenses.</p>
+                </div>
+                <button class="btn btn-primary" onclick="openModal('financeModal')"><i class="fa-solid fa-plus"></i> Add Record</button>
+            </div>
+            <div class="table-container">
+                <table id="financesTable">
+                    <thead>
+                        <tr>
+                            <th>Date</th>
+                            <th>Type</th>
+                            <th>Category</th>
+                            <th>Description</th>
+                            <th>Amount</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <!-- Finances injected via JS -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Orders Section -->
+        <div id="orders" class="section">
+            <div class="section-header">
+                <div class="header-text">
+                    <h2>Customer Orders</h2>
+                    <p>Manage and fulfill incoming orders from your customers.</p>
+                </div>
+            </div>
+            <div class="table-container">
+                <table id="ordersTable">
+                    <thead>
+                        <tr>
+                            <th>Date</th>
+                            <th>Customer</th>
+                            <th>Product</th>
+                            <th>Qty</th>
+                            <th>Total (₹)</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <!-- Orders injected via JS -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modals -->
+    <div id="flockModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Add New Flock</h2>
+                <button class="close-btn" onclick="closeModal('flockModal')"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <form id="flockForm">
+                <div class="form-group">
+                    <label>Batch Name</label>
+                    <input type="text" id="flockBatchName" placeholder="e.g., Batch 01" required>
+                </div>
+                <div class="form-group">
+                    <label>Breed</label>
+                    <input type="text" id="flockBreed" placeholder="e.g., Broiler" required>
+                </div>
+                <div class="form-group">
+                    <label>Initial Count</label>
+                    <input type="number" id="flockCount" placeholder="Number of birds" required>
+                </div>
+                <div class="form-group">
+                    <label>Start Date</label>
+                    <input type="date" id="flockDate" required>
+                </div>
+                <button type="submit" class="btn btn-primary w-100">Save Flock</button>
+            </form>
+        </div>
+    </div>
+
+    <div id="financeModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Add Financial Record</h2>
+                <button class="close-btn" onclick="closeModal('financeModal')"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <form id="financeForm">
+                <div class="form-group">
+                    <label>Type</label>
+                    <select id="financeType" required>
+                        <option value="Income">Income</option>
+                        <option value="Expense">Expense</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Category</label>
+                    <input type="text" id="financeCategory" required placeholder="e.g., Feed, Sales, Medicine">
+                </div>
+                <div class="form-group">
+                    <label>Amount (₹)</label>
+                    <input type="number" step="0.01" id="financeAmount" placeholder="0.00" required>
+                </div>
+                <div class="form-group">
+                    <label>Date</label>
+                    <input type="date" id="financeDate" required>
+                </div>
+                <div class="form-group">
+                    <label>Description</label>
+                    <input type="text" id="financeDesc" placeholder="Optional notes">
+                </div>
+                <button type="submit" class="btn btn-primary w-100">Save Record</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Edit Count Modal -->
+    <div id="editFlockModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Update Flock</h2>
+                <button class="close-btn" onclick="closeModal('editFlockModal')"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <form id="editFlockForm">
+                <input type="hidden" id="editFlockId">
+                <div class="form-group">
+                    <label>Current Count</label>
+                    <input type="number" id="editFlockCount" required>
+                </div>
+                <div class="form-group">
+                    <label>Status</label>
+                    <select id="editFlockStatus" required>
+                        <option value="Active">Active</option>
+                        <option value="Sold">Sold</option>
+                    </select>
+                </div>
+                <button type="submit" class="btn btn-primary w-100">Update</button>
+            </form>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+    <script src="/js/app.js"></script>
+</body>
+</html>

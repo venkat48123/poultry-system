@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Customer Store - PoultryPro</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="/css/style.css">
+    <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+    <script>
+        if(!localStorage.getItem('farmSyncAuth') || localStorage.getItem('farmSyncRole') !== 'customer') {
+            window.location.href = '/login.html';
+        }
+    </script>
+    <style>
+        .product-card:hover { transform: translateY(-10px); box-shadow: 0 15px 40px rgba(0,0,0,0.1) !important; }
+        .spinner { animation: spin 1s linear infinite; }
+        @keyframes spin { 100% { transform: rotate(360deg); } }
+    </style>
+</head>
+<body style="display: block;">
+
+    <header style="background: white; padding: 20px 40px; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 4px 20px rgba(0,0,0,0.05); position: sticky; top: 0; z-index: 100;">
+        <div class="logo" style="margin: 0; padding: 0; border: none;">
+            <img src="/logo.png" alt="PoultryPro" style="width: 45px; height: 45px; border-radius: 8px; object-fit: contain;">
+            <span>PoultryPro Store</span>
+        </div>
+        <div class="user-profile">
+            <div class="user-info">
+                <span class="user-name" id="displayUsername">Customer</span>
+                <span class="user-role">Premium Member</span>
+            </div>
+            <button class="btn btn-danger" onclick="logout()" style="padding: 8px 15px; margin-left: 10px; border-radius: 50%; width: 45px; height: 45px;" title="Logout"><i class="fa-solid fa-right-from-bracket"></i></button>
+        </div>
+    </header>
+
+    <div class="main-content" style="margin: 0 auto; max-width: 1200px; padding: 40px 20px;">
+        <h2 style="font-size: 32px; margin-bottom: 30px;">Premium Breeds & Produce</h2>
+        
+        <!-- Store Grid -->
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 30px;">
+            
+            <div class="product-card" style="background: white; border-radius: 20px; overflow: hidden; box-shadow: 0 10px 30px rgba(0,0,0,0.05); transition: all 0.3s;">
+                <img src="https://images.unsplash.com/photo-1548550023-2bdb3c5beed7?auto=format&fit=crop&w=500&q=80" style="width: 100%; height: 220px; object-fit: cover;">
+                <div style="padding: 25px;">
+                    <span class="badge" style="background: rgba(46, 204, 113, 0.1); color: var(--success); margin-bottom: 10px; display: inline-block;">Meat Bird</span>
+                    <h3 style="font-size: 22px; margin-bottom: 5px;">Broiler Chicken</h3>
+                    <p style="color: var(--gray); font-size: 14px; margin-bottom: 20px; line-height: 1.5;">Fast-growing, meaty birds raised completely organically on our farm. Perfect for high-quality meat production.</p>
+                    <div style="display: flex; justify-content: space-between; align-items: center;">
+                        <span style="font-size: 24px; font-weight: bold; color: var(--primary);">₹250</span>
+                        <button class="btn btn-primary" onclick="openCheckout('Broiler Chicken', 250)">Buy Now</button>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="product-card" style="background: white; border-radius: 20px; overflow: hidden; box-shadow: 0 10px 30px rgba(0,0,0,0.05); transition: all 0.3s;">
+                <img src="https://images.unsplash.com/photo-1614977645540-7faa3232bb4c?auto=format&fit=crop&w=500&q=80" style="width: 100%; height: 220px; object-fit: cover;">
+                <div style="padding: 25px;">
+                    <span class="badge" style="background: rgba(241, 196, 15, 0.1); color: #d4ac0d; margin-bottom: 10px; display: inline-block;">Layer Bird</span>
+                    <h3 style="font-size: 22px; margin-bottom: 5px;">Rhode Island Red</h3>
+                    <p style="color: var(--gray); font-size: 14px; margin-bottom: 20px; line-height: 1.5;">Exceptional egg-laying hens known for their hardiness and high yield of large brown eggs.</p>
+                    <div style="display: flex; justify-content: space-between; align-items: center;">
+                        <span style="font-size: 24px; font-weight: bold; color: var(--primary);">₹350</span>
+                        <button class="btn btn-primary" onclick="openCheckout('Rhode Island Red', 350)">Buy Now</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="product-card" style="background: white; border-radius: 20px; overflow: hidden; box-shadow: 0 10px 30px rgba(0,0,0,0.05); transition: all 0.3s;">
+                <img src="https://images.unsplash.com/photo-1620021307222-77227d8db1ed?auto=format&fit=crop&w=500&q=80" style="width: 100%; height: 220px; object-fit: cover;">
+                <div style="padding: 25px;">
+                    <span class="badge" style="background: rgba(141, 153, 174, 0.2); color: var(--dark); margin-bottom: 10px; display: inline-block;">Premium Grade</span>
+                    <h3 style="font-size: 22px; margin-bottom: 5px;">Kadaknath Chicken</h3>
+                    <p style="color: var(--gray); font-size: 14px; margin-bottom: 20px; line-height: 1.5;">The famous black meat chicken! Highly sought after for its incredible nutritional value and distinct taste.</p>
+                    <div style="display: flex; justify-content: space-between; align-items: center;">
+                        <span style="font-size: 24px; font-weight: bold; color: var(--primary);">₹800</span>
+                        <button class="btn btn-primary" onclick="openCheckout('Kadaknath Chicken', 800)">Buy Now</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="product-card" style="background: white; border-radius: 20px; overflow: hidden; box-shadow: 0 10px 30px rgba(0,0,0,0.05); transition: all 0.3s;">
+                <img src="https://images.unsplash.com/photo-1598514982205-f36b96d1e8dd?auto=format&fit=crop&w=500&q=80" style="width: 100%; height: 220px; object-fit: cover;">
+                <div style="padding: 25px;">
+                    <span class="badge" style="background: rgba(231, 76, 60, 0.1); color: var(--danger); margin-bottom: 10px; display: inline-block;">Produce</span>
+                    <h3 style="font-size: 22px; margin-bottom: 5px;">Farm Fresh Eggs</h3>
+                    <p style="color: var(--gray); font-size: 14px; margin-bottom: 20px; line-height: 1.5;">A full tray of 30 large, organic, free-range brown eggs straight from our Rhode Island Reds.</p>
+                    <div style="display: flex; justify-content: space-between; align-items: center;">
+                        <span style="font-size: 24px; font-weight: bold; color: var(--primary);">₹200</span>
+                        <button class="btn btn-primary" onclick="openCheckout('Farm Fresh Eggs (30-Tray)', 200)">Buy Now</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- New Breeds & Produce -->
+            <div class="product-card" style="background: white; border-radius: 20px; overflow: hidden; box-shadow: 0 10px 30px rgba(0,0,0,0.05); transition: all 0.3s;">
+                <img src="https://images.unsplash.com/photo-1590680698188-724bc4f0e5fa?auto=format&fit=crop&w=500&q=80" style="width: 100%; height: 220px; object-fit: cover;">
+                <div style="padding: 25px;">
+                    <span class="badge" style="background: rgba(52, 152, 219, 0.1); color: #2980b9; margin-bottom: 10px; display: inline-block;">Ornamental Pet</span>
+                    <h3 style="font-size: 22px; margin-bottom: 5px;">Silkie Chicken</h3>
+                    <p style="color: var(--gray); font-size: 14px; margin-bottom: 20px; line-height: 1.5;">Beautiful, fluffy plumage. These docile and friendly birds make exceptional pets and excellent mothers.</p>
+                    <div style="display: flex; justify-content: space-between; align-items: center;">
+                        <span style="font-size: 24px; font-weight: bold; color: var(--primary);">₹1,200</span>
+                        <button class="btn btn-primary" onclick="openCheckout('Silkie Chicken', 1200)">Buy Now</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="product-card" style="background: white; border-radius: 20px; overflow: hidden; box-shadow: 0 10px 30px rgba(0,0,0,0.05); transition: all 0.3s;">
+                <img src="https://images.unsplash.com/photo-1612143492723-5460ea8d3566?auto=format&fit=crop&w=500&q=80" style="width: 100%; height: 220px; object-fit: cover;">
+                <div style="padding: 25px;">
+                    <span class="badge" style="background: rgba(155, 89, 182, 0.1); color: #8e44ad; margin-bottom: 10px; display: inline-block;">Giant Breed</span>
+                    <h3 style="font-size: 22px; margin-bottom: 5px;">Brahma Chicken</h3>
+                    <p style="color: var(--gray); font-size: 14px; margin-bottom: 20px; line-height: 1.5;">Known as the "King of all Poultry", these gentle giants are massive, hardy, and incredibly majestic.</p>
+                    <div style="display: flex; justify-content: space-between; align-items: center;">
+                        <span style="font-size: 24px; font-weight: bold; color: var(--primary);">₹1,500</span>
+                        <button class="btn btn-primary" onclick="openCheckout('Brahma Chicken', 1500)">Buy Now</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="product-card" style="background: white; border-radius: 20px; overflow: hidden; box-shadow: 0 10px 30px rgba(0,0,0,0.05); transition: all 0.3s;">
+                <img src="https://images.unsplash.com/photo-1587486913049-53fc88980cfc?auto=format&fit=crop&w=500&q=80" style="width: 100%; height: 220px; object-fit: cover;">
+                <div style="padding: 25px;">
+                    <span class="badge" style="background: rgba(231, 76, 60, 0.1); color: var(--danger); margin-bottom: 10px; display: inline-block;">Produce</span>
+                    <h3 style="font-size: 22px; margin-bottom: 5px;">Quail Eggs</h3>
+                    <p style="color: var(--gray); font-size: 14px; margin-bottom: 20px; line-height: 1.5;">A delicate tray of 24 highly nutritious, speckled quail eggs. Rich in flavor, vitamins, and protein.</p>
+                    <div style="display: flex; justify-content: space-between; align-items: center;">
+                        <span style="font-size: 24px; font-weight: bold; color: var(--primary);">₹150</span>
+                        <button class="btn btn-primary" onclick="openCheckout('Quail Eggs (24-Tray)', 150)">Buy Now</button>
+                    </div>
+                </div>
+            </div>
+            
+        </div>
+
+        <h2 style="margin: 50px 0 20px 0; font-size: 28px;">My Order History</h2>
+        <div class="table-container" style="margin-bottom: 50px;">
+            <table id="myOrdersTable">
+                <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>Product Details</th>
+                        <th>Quantity</th>
+                        <th>Total Paid</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <!-- Orders will be injected here -->
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Payment Gateway Checkout Modal -->
+    <div id="checkoutModal" style="display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.5); backdrop-filter: blur(8px); z-index: 1000; align-items: center; justify-content: center;">
+        <div style="background: white; width: 100%; max-width: 450px; border-radius: 20px; overflow: hidden; box-shadow: 0 20px 50px rgba(0,0,0,0.2); animation: slideUp 0.3s ease;">
+            <div style="background: var(--dark); color: white; padding: 20px; display: flex; justify-content: space-between; align-items: center;">
+                <h3 style="margin: 0; font-size: 18px;"><i class="fa-solid fa-lock"></i> Secure Payment Gateway</h3>
+                <i class="fa-solid fa-xmark" style="cursor: pointer; font-size: 20px;" onclick="closeCheckout()"></i>
+            </div>
+            <div style="padding: 30px;">
+                <div style="display: flex; justify-content: space-between; margin-bottom: 15px; border-bottom: 1px solid var(--border); padding-bottom: 15px;">
+                    <strong id="checkoutProduct" style="font-size: 18px;">Product Name</strong>
+                    <strong id="checkoutPrice" style="color: var(--gray);">₹0</strong>
+                </div>
+                
+                <div class="form-group" style="margin-bottom: 20px;">
+                    <label style="font-weight: bold; margin-bottom: 5px; display: block;">Quantity</label>
+                    <input type="number" id="checkoutQty" value="1" min="1" onchange="updateTotal()" style="width: 100%; padding: 12px 15px; border-radius: 10px; border: 2px solid var(--border); font-size: 16px;">
+                </div>
+
+                <div style="background: #f8f9fa; padding: 20px; border-radius: 15px; margin: 20px 0;">
+                    <div style="display: flex; justify-content: space-between; margin-bottom: 10px; color: var(--gray);">
+                        <span>Subtotal</span>
+                        <span id="checkoutSubtotal">₹0</span>
+                    </div>
+                    <div style="display: flex; justify-content: space-between; margin-bottom: 10px; color: var(--gray);">
+                        <span>Taxes (5% GST)</span>
+                        <span id="checkoutTax">₹0</span>
+                    </div>
+                    <div style="display: flex; justify-content: space-between; font-weight: bold; font-size: 22px; margin-top: 15px; padding-top: 15px; border-top: 2px dashed #ddd; color: var(--primary);">
+                        <span>Total Pay</span>
+                        <span id="checkoutTotal">₹0</span>
+                    </div>
+                </div>
+
+                <div class="form-group" style="margin-bottom: 20px;">
+                    <label style="font-weight: bold; margin-bottom: 8px; display: block;">Card Details</label>
+                    <input type="text" id="ccNum" placeholder="16-Digit Card Number" maxlength="16" style="width: 100%; padding: 12px 15px; border-radius: 10px; border: 1px solid var(--border); margin-bottom: 10px;">
+                    <div style="display: flex; gap: 10px;">
+                        <input type="text" id="ccDate" placeholder="MM/YY" maxlength="5" style="width: 50%; padding: 12px 15px; border-radius: 10px; border: 1px solid var(--border);">
+                        <input type="text" id="ccCVV" placeholder="3-Digit CVV" maxlength="3" style="width: 50%; padding: 12px 15px; border-radius: 10px; border: 1px solid var(--border);">
+                    </div>
+                    <p id="ccError" style="color: var(--danger); font-size: 14px; font-weight: 500; margin-top: 10px; display: none;"></p>
+                </div>
+
+                <button id="payBtn" class="btn btn-primary w-100" style="padding: 16px; font-size: 18px; border-radius: 12px;" onclick="processPayment()">
+                    <i class="fa-solid fa-credit-card"></i> Pay Now
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const username = localStorage.getItem('farmSyncUser');
+        document.getElementById('displayUsername').innerText = username;
+
+        let currentProduct = '';
+        let currentPrice = 0;
+        let finalTotal = 0;
+
+        function logout() {
+            localStorage.clear();
+            window.location.href = '/login.html';
+        }
+
+        const formatMoney = (amount) => new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR' }).format(amount);
+        const formatDate = (date) => new Date(date).toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric', hour: '2-digit', minute:'2-digit' });
+
+        async function loadMyOrders() {
+            try {
+                const res = await axios.get(`http://localhost:5000/api/orders?username=${username}`);
+                const tbody = document.querySelector('#myOrdersTable tbody');
+                tbody.innerHTML = '';
+                res.data.forEach(order => {
+                    const statusColor = order.status === 'Pending' ? 'var(--warning)' : (order.status === 'Fulfilled' ? 'var(--success)' : 'var(--danger)');
+                    tbody.innerHTML += `
+                        <tr style="transition: background 0.2s;" onmouseover="this.style.background='#f8f9fa'" onmouseout="this.style.background='transparent'">
+                            <td>${formatDate(order.createdAt)}</td>
+                            <td><strong>${order.productType}</strong></td>
+                            <td>${order.quantity}</td>
+                            <td style="font-weight: 600; color: var(--dark);">${formatMoney(order.totalPrice)}</td>
+                            <td><span class="badge" style="background: ${statusColor}22; color: ${statusColor}">${order.status}</span></td>
+                        </tr>
+                    `;
+                });
+            } catch (err) { console.error(err); }
+        }
+
+        // Checkout Logic
+        function openCheckout(productName, price) {
+            currentProduct = productName;
+            currentPrice = price;
+            document.getElementById('checkoutProduct').innerText = productName;
+            document.getElementById('checkoutPrice').innerText = formatMoney(price);
+            document.getElementById('checkoutQty').value = 1;
+            document.getElementById('ccNum').value = '';
+            document.getElementById('ccDate').value = '';
+            document.getElementById('ccCVV').value = '';
+            document.getElementById('ccError').style.display = 'none';
+            updateTotal();
+            document.getElementById('checkoutModal').style.display = 'flex';
+        }
+
+        function closeCheckout() {
+            document.getElementById('checkoutModal').style.display = 'none';
+        }
+
+        function updateTotal() {
+            const qty = parseInt(document.getElementById('checkoutQty').value) || 1;
+            const subtotal = qty * currentPrice;
+            const tax = subtotal * 0.05; // 5% GST
+            finalTotal = subtotal + tax;
+
+            document.getElementById('checkoutSubtotal').innerText = formatMoney(subtotal);
+            document.getElementById('checkoutTax').innerText = formatMoney(tax);
+            document.getElementById('checkoutTotal').innerText = formatMoney(finalTotal);
+        }
+
+        async function processPayment() {
+            // Validation
+            const ccNum = document.getElementById('ccNum').value.trim();
+            const ccDate = document.getElementById('ccDate').value.trim();
+            const ccCVV = document.getElementById('ccCVV').value.trim();
+            const errEl = document.getElementById('ccError');
+            
+            errEl.style.display = 'none';
+
+            if (!/^\d{16}$/.test(ccNum)) {
+                errEl.innerText = "Please enter exactly 16 digits for the Card Number.";
+                errEl.style.display = 'block';
+                return;
+            }
+            if (!/^(0[1-9]|1[0-2])\/\d{2}$/.test(ccDate)) {
+                errEl.innerText = "Please enter a valid expiry date in MM/YY format.";
+                errEl.style.display = 'block';
+                return;
+            }
+            if (!/^\d{3}$/.test(ccCVV)) {
+                errEl.innerText = "Please enter exactly 3 digits for the CVV.";
+                errEl.style.display = 'block';
+                return;
+            }
+
+            const btn = document.getElementById('payBtn');
+            const originalHtml = btn.innerHTML;
+            
+            // Verification Simulation
+            btn.innerHTML = '<i class="fa-solid fa-circle-notch spinner"></i> Verifying Payment...';
+            btn.style.opacity = '0.8';
+            btn.disabled = true;
+
+            setTimeout(async () => {
+                try {
+                    const qty = parseInt(document.getElementById('checkoutQty').value) || 1;
+                    
+                    // Send to backend
+                    await axios.post('http://localhost:5000/api/orders', {
+                        customerUsername: username,
+                        productType: currentProduct,
+                        quantity: qty,
+                        totalPrice: finalTotal
+                    });
+                    
+                    btn.innerHTML = '<i class="fa-solid fa-check"></i> Payment Successful!';
+                    btn.style.background = 'var(--success)';
+                    
+                    setTimeout(() => {
+                        closeCheckout();
+                        loadMyOrders();
+                        
+                        // Reset button
+                        btn.innerHTML = originalHtml;
+                        btn.style.background = 'var(--primary)';
+                        btn.style.opacity = '1';
+                        btn.disabled = false;
+                    }, 1500);
+
+                } catch (err) {
+                    alert('Payment Failed! Please try again.');
+                    btn.innerHTML = originalHtml;
+                    btn.style.opacity = '1';
+                    btn.disabled = false;
+                }
+            }, 2000); // 2 second simulated verification
+        }
+
+        window.onload = loadMyOrders;
+    </script>
+</body>
+</html>
